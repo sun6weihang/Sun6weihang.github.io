@@ -178,3 +178,9 @@ Compose 会为项目创建一个 bridge 网络；本例显式命名为 `profile-
 不能。`depends_on` 只控制容器的**启动顺序**，不等待容器里的应用真正就绪；nginx 进程刚起来时可能还没完成初始化，proxy 此时转发就可能失败。
 
 本例在 `web` 上加了 `healthcheck`，用 `wget` 探测 `http://localhost/`，并让 `proxy` 写成 `depends_on: web: condition: service_healthy`。这样 proxy 会等 web 健康检查通过后才启动。更严谨的场景还可以在 proxy 侧配置重试。
+
+## 访问截图
+
+`docker compose up -d --build` 启动后，浏览器访问 <http://localhost:12345> 的结果如下：
+
+![访问 localhost:12345 的个人主页](screenshots/localhost-12345.png)
