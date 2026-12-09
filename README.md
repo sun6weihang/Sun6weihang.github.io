@@ -124,3 +124,57 @@ nginx 是成熟的静态 Web 服务器，处理静态 HTML 性能好、配置简
 - `bitnami/nginx` 是 **Bitnami 团队**维护的第三方镜像，通常预置了非 root 运行、环境变量驱动配置、入口脚本和健康检查等生产化约定，开箱即用程度更高，但镜像里包含额外组件，更新节奏和安全响应也由 Bitnami 决定。
 
 本项目只需要一个稳定的静态文件服务器，官方 `library/nginx` 足够且更容易讲清楚每一行配置，因此没有选用 Bitnami 镜像。
+
+## 任务五：Compose 两容器与网络
+
+### 启动方式
+
+在仓库根目录执行：
+
+```bash
+docker compose up -d --build
+```
+
+然后访问 <http://localhost:12345>。停止并清理：
+
+```bash
+docker compose down
+```
+
+> 作业说明里的 `123456` 超出合法端口范围，这里把宿主机端口改为 `12345`。
+
+### 涉及文件
+
+- `docker-compose.yml` — 定义 `web` 和 `proxy` 两个服务、端口映射、网络和健康检查
+- `proxy/nginx.conf` — proxy 容器的 nginx 配置，把请求转发给 `web`
+
+### 问题回答
+
+**1. docker-compose 是什么？和手动起单个容器相比有什么好处？**
+
+Docker Compose 是用一个 YAML 文件定义和管理多个容器的工具。手动起容器时要分别敲多条 `docker run`，还要自己管理网络、卷和启动顺序；Compose 把这些配置集中在一个文件里，用 `docker compose up` 一条命令即可整套启动，`down` 一条命令清理，配置可提交到 Git，团队成员拿到仓库就能复现同样的环境。
+
+**2. Compose 文件里怎么定义两个服务？哪个服务需要发布端口？**
+
+在 `services` 下定义 `web` 和 `proxy`：
+
+- `web` 用 `build: .` 基于本仓库的 Dockerfile 构建，只写 `expose: ["80"]`，表示容器内 80 端口对同一网络中的其他容器可见，**不发布到宿主机**。
+- `proxy` 直接使用 `nginx:1.27-alpine` 镜像，通过 `volumes` 挂载 `proxy/nginx.conf`，并用 `ports: ["12345:80"]` 把宿主机 12345 映射到容器 80。
+
+因此只有 `proxy` 需要发布端口，它是外部流量进入的唯一入口。
+
+**3. proxy 如何用服务名访问 web？为什么 web 不需要发布端口？**
+
+`proxy/nginx.conf` 里写的是 `proxy_pass http://web:80;`。这里的 `web` 就是 Compose 里的服务名，Compose 内置 DNS 会把它解析成该服务容器的 IP，所以不需要写死容器 IP。
+
+`web` 不需要发布端口，因为访问它的只有同一 Docker 网络里的 `proxy`，容器之间可以直接通过服务名通信。把 `web` 也发布到宿主机只会多暴露一个不必要端口，还绕过了代理。
+
+**4. 两个容器默认在什么网络里？服务名是怎么解析成 IP 的？**
+
+Compose 会为项目创建一个 bridge 网络；本例显式命名为 `profile-net`，两个服务都接入它。Compose 在该网络上提供内嵌 DNS 服务，服务名会解析为对应容器的 IP（同一服务有多个副本时会解析到多个 IP 并做负载均衡），因此容器重启导致 IP 变化也不影响通过服务名访问。
+
+**5. `depends_on` 能保证 web 已经准备好接收请求吗？**
+
+不能。`depends_on` 只控制容器的**启动顺序**，不等待容器里的应用真正就绪；nginx 进程刚起来时可能还没完成初始化，proxy 此时转发就可能失败。
+
+本例在 `web` 上加了 `healthcheck`，用 `wget` 探测 `http://localhost/`，并让 `proxy` 写成 `depends_on: web: condition: service_healthy`。这样 proxy 会等 web 健康检查通过后才启动。更严谨的场景还可以在 proxy 侧配置重试。
