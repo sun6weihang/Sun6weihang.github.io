@@ -102,7 +102,7 @@
     }
     .planet:hover .planet-label { opacity: 1; }
 
-    .sun, .earth, .moon, .mars, .saturn {
+    .sun, .earth, .moon, .mars, .saturn, .mercury, .venus, .jupiter, .uranus, .neptune {
       width: var(--size, 90px);
       height: var(--size, 90px);
       border-radius: 50%;
@@ -180,12 +180,71 @@
       pointer-events: none;
     }
 
-    /* 放大后的五星球布局 */
-    .planet-sun    { left: 7%;  top: 16%; --size: 148px; }
-    .planet-earth  { right: 9%; top: 18%; --size: 124px; }
-    .planet-saturn { left: calc(50% - 66px); top: calc(50% - 66px); --size: 132px; }
-    .planet-moon   { left: 15%; bottom: 13%; --size: 90px; }
-    .planet-mars   { right: 15%; bottom: 15%; --size: 108px; }
+    /* 水星：灰褐金属色 + 密集陨石坑 */
+    .mercury {
+      background:
+        radial-gradient(circle at 32% 28%, rgba(255,255,255,.4), transparent 24%),
+        radial-gradient(circle at 66% 60%, #6b6259 0 8%, transparent 9%),
+        radial-gradient(circle at 38% 68%, #756b61 0 6%, transparent 7%),
+        radial-gradient(circle at 55% 38%, #8a7f73 0 5%, transparent 6%),
+        radial-gradient(circle at 48% 46%, #b6a897, #7b7065 72%, #47403a);
+      box-shadow: inset -10px -7px 18px rgba(0,0,0,.55), 0 0 20px rgba(200,180,150,.3);
+    }
+    /* 金星：奶黄金色 + 浓密云带 */
+    .venus {
+      background:
+        radial-gradient(circle at 34% 28%, rgba(255,255,255,.6), transparent 26%),
+        radial-gradient(ellipse 40% 12% at 50% 40%, rgba(255,240,190,.5), transparent 70%),
+        radial-gradient(ellipse 36% 10% at 50% 62%, rgba(210,160,90,.4), transparent 70%),
+        radial-gradient(circle at 48% 46%, #f5dfa8, #d4a85e 65%, #8b6628);
+      box-shadow: inset -12px -8px 22px rgba(0,0,0,.45), 0 0 28px rgba(245,220,160,.45);
+    }
+    /* 木星：棕白条纹 + 大红斑 */
+    .jupiter {
+      background:
+        radial-gradient(circle at 30% 24%, rgba(255,255,255,.35), transparent 22%),
+        radial-gradient(ellipse 14% 9% at 64% 62%, #c4542f 0 100%, transparent 0),
+        repeating-linear-gradient(0deg, rgba(255,235,200,.32) 0 8px, rgba(160,105,60,.22) 8px 16px),
+        radial-gradient(circle at 48% 46%, #d8b088, #a97a4e 65%, #6b4526);
+      box-shadow: inset -14px -8px 24px rgba(0,0,0,.5), 0 0 30px rgba(220,170,110,.4);
+    }
+    /* 天王星：青绿色 + 侧向光环 */
+    .uranus {
+      background:
+        radial-gradient(circle at 32% 26%, rgba(255,255,255,.45), transparent 24%),
+        radial-gradient(circle at 50% 46%, #a8e6e0, #5bb5b5 65%, #2a6b73);
+      box-shadow: inset -12px -8px 22px rgba(0,0,0,.45), 0 0 26px rgba(120,220,220,.4);
+    }
+    .uranus::after {
+      content: "";
+      position: absolute;
+      left: -28%; top: 44%;
+      width: 156%; height: 12%;
+      border: 2px solid rgba(180,240,240,.6);
+      border-radius: 50%;
+      transform: rotate(-72deg);
+      pointer-events: none;
+    }
+    /* 海王星：深蓝风暴 */
+    .neptune {
+      background:
+        radial-gradient(circle at 32% 26%, rgba(255,255,255,.35), transparent 24%),
+        radial-gradient(ellipse 16% 9% at 60% 58%, #1a3a8c 0 100%, transparent 0),
+        radial-gradient(circle at 48% 46%, #4a7fe8, #2248b8 65%, #0d2166);
+      box-shadow: inset -12px -8px 22px rgba(0,0,0,.5), 0 0 26px rgba(80,130,255,.5);
+    }
+
+    /* 太阳系十星布局 */
+    .planet-sun     { left: 6%;  top: 13%; --size: 148px; }
+    .planet-mercury { left: 27%; top: 8%;  --size: 54px; }
+    .planet-venus   { left: 44%; top: 6%;  --size: 78px; }
+    .planet-earth   { right: 8%; top: 17%; --size: 124px; }
+    .planet-moon    { right: 23%; top: 27%; --size: 62px; }
+    .planet-saturn  { left: calc(50% - 66px); top: calc(50% - 66px); --size: 132px; }
+    .planet-jupiter { left: 8%;  bottom: 12%; --size: 140px; }
+    .planet-mars    { right: 6%; bottom: 14%; --size: 108px; }
+    .planet-uranus  { left: 34%; bottom: 5%; --size: 88px; }
+    .planet-neptune { right: 33%; bottom: 5%; --size: 92px; }
 
     /* ---------- 星球探索视图 ---------- */
     .explore {
@@ -291,11 +350,16 @@
       .hud-tr, .hud-br { right: 14px; }
       .cursor-glow { width: 220px; height: 220px; }
       .planet-label { display: none; }
-      .planet-sun    { left: 3%;  top: 11%; --size: 70px; }
-      .planet-earth  { right: 4%; top: 13%; --size: 58px; }
-      .planet-saturn { left: calc(50% - 37px); top: calc(50% - 37px); --size: 74px; }
-      .planet-moon   { left: 5%;  bottom: 11%; --size: 44px; }
-      .planet-mars   { right: 5%; bottom: 13%; --size: 52px; }
+      .planet-sun     { left: 2%;  top: 9%;  --size: 52px; }
+      .planet-mercury { left: 28%; top: 6%;  --size: 28px; }
+      .planet-venus   { left: 50%; top: 6%;  --size: 34px; }
+      .planet-earth   { right: 2%; top: 12%; --size: 44px; }
+      .planet-moon    { right: 20%; top: 21%; --size: 28px; }
+      .planet-saturn  { left: calc(50% - 37px); top: calc(50% - 37px); --size: 74px; }
+      .planet-jupiter { left: 2%;  bottom: 12%; --size: 48px; }
+      .planet-mars    { right: 2%; bottom: 12%; --size: 40px; }
+      .planet-uranus  { left: 30%; bottom: 4%; --size: 32px; }
+      .planet-neptune { right: 30%; bottom: 4%; --size: 34px; }
       .explore-planet { --size: 190px; }
       .astronaut { width: 92px; }
       .bubble { bottom: 102px; font-size: 14px; padding: 10px 16px; }
@@ -314,12 +378,17 @@
   <div class="hud hud-bl">COMET_LAB</div>
   <div class="hud hud-br">ID: SW-2026</div>
 
-  <!-- 星空中的五颗可点击星球 -->
+  <!-- 太阳系十颗可点击星球 -->
   <div class="planet sun planet-sun" data-planet="sun"><span class="planet-label">太阳 · 点击探索</span></div>
+  <div class="planet mercury planet-mercury" data-planet="mercury"><span class="planet-label">水星 · 点击探索</span></div>
+  <div class="planet venus planet-venus" data-planet="venus"><span class="planet-label">金星 · 点击探索</span></div>
   <div class="planet earth planet-earth" data-planet="earth"><span class="planet-label">地球 · 点击探索</span></div>
-  <div class="planet saturn planet-saturn" data-planet="saturn"><span class="planet-label">土星 · 点击探索</span></div>
   <div class="planet moon planet-moon" data-planet="moon"><span class="planet-label">月球 · 点击探索</span></div>
   <div class="planet mars planet-mars" data-planet="mars"><span class="planet-label">火星 · 点击探索</span></div>
+  <div class="planet jupiter planet-jupiter" data-planet="jupiter"><span class="planet-label">木星 · 点击探索</span></div>
+  <div class="planet saturn planet-saturn" data-planet="saturn"><span class="planet-label">土星 · 点击探索</span></div>
+  <div class="planet uranus planet-uranus" data-planet="uranus"><span class="planet-label">天王星 · 点击探索</span></div>
+  <div class="planet neptune planet-neptune" data-planet="neptune"><span class="planet-label">海王星 · 点击探索</span></div>
 
   <!-- 星球探索视图 -->
   <div class="explore" id="explore" hidden>
@@ -416,6 +485,92 @@
             <circle cx="60" cy="80" r="6" fill="#b026ff"/>
           </g>
           <ellipse cx="60" cy="82" rx="58" ry="16" fill="none" stroke="rgba(235,210,155,.7)" stroke-width="3" transform="rotate(-12 60 82)"/>
+        </svg>
+
+        <!-- 水星：戴护目镜、背着 mini 喷气包的岩石小矿工 -->
+        <svg class="astro astro-mercury" data-astro="mercury" viewBox="0 0 120 140" xmlns="http://www.w3.org/2000/svg">
+          <ellipse cx="60" cy="132" rx="30" ry="5" fill="rgba(0,0,0,.3)"/>
+          <rect x="40" y="54" width="40" height="46" rx="14" fill="#8a7f73"/>
+          <rect x="30" y="60" width="12" height="30" rx="5" fill="#b6a897"/>
+          <rect x="78" y="60" width="12" height="30" rx="5" fill="#b6a897"/>
+          <rect x="34" y="62" width="8" height="22" rx="4" fill="#47403a"/>
+          <rect x="78" y="62" width="8" height="22" rx="4" fill="#47403a"/>
+          <path d="M48 100 L44 124" stroke="#756b61" stroke-width="15" stroke-linecap="round"/>
+          <path d="M72 100 L76 124" stroke="#756b61" stroke-width="15" stroke-linecap="round"/>
+          <circle cx="60" cy="42" r="29" fill="#c9bdae" stroke="#8a7f73" stroke-width="2"/>
+          <rect x="42" y="37" width="36" height="12" rx="6" fill="#3a3632"/>
+          <circle cx="52" cy="43" r="3" fill="#00e5ff"/>
+          <circle cx="68" cy="43" r="3" fill="#00e5ff"/>
+          <path d="M44 51 Q60 58 76 51" stroke="#6b6259" stroke-width="2" fill="none"/>
+        </svg>
+
+        <!-- 金星：穿隔热服、举小扇子的高温探险家 -->
+        <svg class="astro astro-venus" data-astro="venus" viewBox="0 0 120 140" xmlns="http://www.w3.org/2000/svg">
+          <ellipse cx="60" cy="132" rx="30" ry="5" fill="rgba(0,0,0,.3)"/>
+          <rect x="24" y="56" width="72" height="56" rx="22" fill="#e8c26a"/>
+          <path d="M32 70 Q12 76 18 96" stroke="#f5dfa8" stroke-width="14" fill="none" stroke-linecap="round"/>
+          <path d="M88 68 Q102 56 100 34" stroke="#f5dfa8" stroke-width="14" fill="none" stroke-linecap="round"/>
+          <path d="M47 108 L43 126" stroke="#d4a85e" stroke-width="16" stroke-linecap="round"/>
+          <path d="M73 108 L77 126" stroke="#d4a85e" stroke-width="16" stroke-linecap="round"/>
+          <rect x="34" y="60" width="52" height="50" rx="18" fill="#f7e2a4"/>
+          <circle cx="60" cy="42" r="30" fill="#fff4d6" stroke="#d4a85e" stroke-width="2"/>
+          <ellipse cx="60" cy="44" rx="21" ry="16" fill="#5a4218"/>
+          <path d="M48 38 Q60 31 72 38" stroke="rgba(255,255,255,.6)" stroke-width="3" fill="none" stroke-linecap="round"/>
+          <path d="M100 30 Q112 22 116 36 Q104 44 100 30 Z" fill="#ffd98a" stroke="#b8862c" stroke-width="1.5"/>
+          <circle cx="60" cy="80" r="6" fill="#ff9e2c"/>
+        </svg>
+
+        <!-- 木星：条纹服、抱着大红斑气球的气态巨人访客 -->
+        <svg class="astro astro-jupiter" data-astro="jupiter" viewBox="0 0 120 140" xmlns="http://www.w3.org/2000/svg">
+          <ellipse cx="60" cy="132" rx="30" ry="5" fill="rgba(0,0,0,.3)"/>
+          <rect x="24" y="56" width="72" height="56" rx="20" fill="#c99b6e"/>
+          <path d="M28 70 h64 M28 84 h64 M28 98 h64" stroke="#f0d9b5" stroke-width="6" opacity=".8"/>
+          <path d="M32 70 Q12 80 18 98" stroke="#d8b088" stroke-width="14" fill="none" stroke-linecap="round"/>
+          <path d="M88 70 Q108 80 102 98" stroke="#d8b088" stroke-width="14" fill="none" stroke-linecap="round"/>
+          <path d="M47 108 L43 126" stroke="#a97a4e" stroke-width="16" stroke-linecap="round"/>
+          <path d="M73 108 L77 126" stroke="#a97a4e" stroke-width="16" stroke-linecap="round"/>
+          <rect x="34" y="60" width="52" height="50" rx="18" fill="#e0bd93"/>
+          <circle cx="60" cy="42" r="30" fill="#fff1de" stroke="#a97a4e" stroke-width="2"/>
+          <ellipse cx="60" cy="44" rx="21" ry="16" fill="#4a3524"/>
+          <path d="M48 38 Q60 31 72 38" stroke="rgba(255,255,255,.55)" stroke-width="3" fill="none" stroke-linecap="round"/>
+          <circle cx="96" cy="44" r="13" fill="#d4693a" stroke="#8f3d1c" stroke-width="2"/>
+          <path d="M90 40 q6 -6 12 0" stroke="#f2b28e" stroke-width="2" fill="none"/>
+          <path d="M96 57 v8" stroke="#8f3d1c" stroke-width="1.5"/>
+        </svg>
+
+        <!-- 天王星：侧倾漂浮、手里转着光环的冰巨星旅人 -->
+        <svg class="astro astro-uranus" data-astro="uranus" viewBox="0 0 120 140" xmlns="http://www.w3.org/2000/svg">
+          <ellipse cx="60" cy="132" rx="26" ry="4" fill="rgba(0,0,0,.3)"/>
+          <g transform="rotate(-20 60 70)">
+            <rect x="26" y="56" width="68" height="54" rx="20" fill="#6bb8b8"/>
+            <path d="M32 68 Q14 56 16 42" stroke="#a8e6e0" stroke-width="14" fill="none" stroke-linecap="round"/>
+            <path d="M88 68 Q106 80 102 96" stroke="#a8e6e0" stroke-width="14" fill="none" stroke-linecap="round"/>
+            <path d="M46 106 Q36 114 32 122" stroke="#5bb5b5" stroke-width="16" fill="none" stroke-linecap="round"/>
+            <path d="M74 106 Q84 112 88 118" stroke="#5bb5b5" stroke-width="16" fill="none" stroke-linecap="round"/>
+            <rect x="34" y="60" width="52" height="50" rx="18" fill="#a8e6e0"/>
+            <circle cx="60" cy="42" r="29" fill="#e6fbf9" stroke="#5bb5b5" stroke-width="2"/>
+            <ellipse cx="60" cy="44" rx="20" ry="16" fill="#1d4a52"/>
+            <path d="M48 38 Q60 31 72 38" stroke="rgba(255,255,255,.55)" stroke-width="3" fill="none" stroke-linecap="round"/>
+            <circle cx="60" cy="80" r="6" fill="#00e5ff"/>
+          </g>
+          <ellipse cx="98" cy="40" rx="16" ry="6" fill="none" stroke="#bdf0ec" stroke-width="2.5" transform="rotate(-60 98 40)"/>
+        </svg>
+
+        <!-- 海王星：踩着风暴滑板巡游的深蓝骑手 -->
+        <svg class="astro astro-neptune" data-astro="neptune" viewBox="0 0 120 140" xmlns="http://www.w3.org/2000/svg">
+          <ellipse cx="60" cy="132" rx="30" ry="5" fill="rgba(0,0,0,.3)"/>
+          <path d="M18 116 Q60 104 104 116" stroke="#4a7fe8" stroke-width="7" fill="none" stroke-linecap="round"/>
+          <path d="M26 124 Q60 114 96 124" stroke="#2248b8" stroke-width="3" fill="none" opacity=".7"/>
+          <rect x="30" y="56" width="60" height="50" rx="20" fill="#3a63c8"/>
+          <path d="M36 68 Q18 60 20 44" stroke="#6f9bf0" stroke-width="13" fill="none" stroke-linecap="round"/>
+          <path d="M84 68 Q102 60 100 44" stroke="#6f9bf0" stroke-width="13" fill="none" stroke-linecap="round"/>
+          <path d="M46 100 L40 112" stroke="#2248b8" stroke-width="15" stroke-linecap="round"/>
+          <path d="M74 100 L80 112" stroke="#2248b8" stroke-width="15" stroke-linecap="round"/>
+          <rect x="36" y="60" width="48" height="44" rx="16" fill="#557ee0"/>
+          <circle cx="60" cy="42" r="29" fill="#eaf1ff" stroke="#2248b8" stroke-width="2"/>
+          <ellipse cx="60" cy="44" rx="20" ry="16" fill="#101f4a"/>
+          <path d="M48 38 Q60 31 72 38" stroke="rgba(255,255,255,.55)" stroke-width="3" fill="none" stroke-linecap="round"/>
+          <circle cx="60" cy="78" r="6" fill="#1a3a8c"/>
         </svg>
       </button>
 
@@ -617,10 +772,15 @@
       const astros = document.querySelectorAll('.astro');
       const names = {
         sun: 'SUN / 太阳',
+        mercury: 'MERCURY / 水星',
+        venus: 'VENUS / 金星',
         earth: 'EARTH / 地球',
         moon: 'MOON / 月球',
         mars: 'MARS / 火星',
-        saturn: 'SATURN / 土星'
+        jupiter: 'JUPITER / 木星',
+        saturn: 'SATURN / 土星',
+        uranus: 'URANUS / 天王星',
+        neptune: 'NEPTUNE / 海王星'
       };
 
       document.querySelectorAll('.planet').forEach(function (p) {
