@@ -3,81 +3,258 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>个人简介 - 孙伟航</title>
+  <title>孙伟航 · PROFILE</title>
   <style>
-    * {
-      margin: 0;
-      padding: 0;
-      box-sizing: border-box;
+    :root {
+      --cyan: #00e5ff;
+      --purple: #b026ff;
+      --bg: #04070e;
+      --muted: #6b8a9a;
     }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    html, body { height: 100%; }
 
     body {
       min-height: 100vh;
+      background: var(--bg);
+      color: #e6faff;
+      font-family: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, -apple-system, "PingFang SC", "Microsoft YaHei", monospace;
       display: flex;
       align-items: center;
       justify-content: center;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
-      background: linear-gradient(135deg, #f5f7fa 0%, #e4e8f0 100%);
-      color: #2d3748;
+      position: relative;
+      overflow: hidden;
     }
 
-    .profile-card {
-      text-align: center;
-      padding: 60px 80px;
-      background: #ffffff;
-      border-radius: 20px;
-      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.08);
-      animation: fadeIn 0.6s ease-out;
+    /* 背景光晕 */
+    .glow {
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(ellipse 60% 50% at 50% 45%, rgba(0, 229, 255, .12), transparent 70%),
+        radial-gradient(ellipse 50% 40% at 50% 100%, rgba(176, 38, 255, .15), transparent 70%);
+      pointer-events: none;
     }
 
-    .avatar {
-      width: 96px;
-      height: 96px;
-      margin: 0 auto 28px;
-      border-radius: 50%;
-      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      color: #ffffff;
-      font-size: 40px;
-      font-weight: 600;
-      box-shadow: 0 8px 24px rgba(102, 126, 234, 0.35);
+    /* 动态网格 */
+    .grid {
+      position: absolute;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(0, 229, 255, .07) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0, 229, 255, .07) 1px, transparent 1px);
+      background-size: 40px 40px;
+      -webkit-mask-image: radial-gradient(ellipse at center, #000 30%, transparent 80%);
+      mask-image: radial-gradient(ellipse at center, #000 30%, transparent 80%);
+      animation: gridShift 12s linear infinite;
+      pointer-events: none;
     }
+    @keyframes gridShift { to { background-position: 40px 40px; } }
 
-    .name {
-      font-size: 32px;
-      font-weight: 700;
+    /* 扫描线 */
+    .scan {
+      position: absolute;
+      left: 0;
+      right: 0;
+      height: 2px;
+      background: linear-gradient(90deg, transparent, var(--cyan), transparent);
+      box-shadow: 0 0 18px 2px rgba(0, 229, 255, .5);
+      opacity: .6;
+      animation: scan 5s linear infinite;
+      pointer-events: none;
+    }
+    @keyframes scan { 0% { top: -5%; } 100% { top: 105%; } }
+
+    /* HUD 装饰文字 */
+    .hud {
+      position: absolute;
+      font-size: 11px;
       letter-spacing: 2px;
-      margin-bottom: 16px;
+      color: var(--muted);
+      text-transform: uppercase;
     }
-
-    .identity {
+    .hud-tl { top: 28px; left: 32px; }
+    .hud-tr { top: 28px; right: 32px; }
+    .hud-bl { bottom: 28px; left: 32px; }
+    .hud-br { bottom: 28px; right: 32px; }
+    .dot {
       display: inline-block;
-      font-size: 15px;
-      color: #667eea;
-      background: rgba(102, 126, 234, 0.1);
-      padding: 8px 20px;
-      border-radius: 20px;
-      letter-spacing: 0.5px;
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--cyan);
+      box-shadow: 0 0 10px var(--cyan);
+      animation: blink 1.4s infinite;
+      vertical-align: middle;
+      margin-right: 6px;
+    }
+    @keyframes blink { 50% { opacity: .25; } }
+
+    /* 主卡片：切角 + 发光边框 */
+    .card {
+      position: relative;
+      width: min(92vw, 560px);
+      padding: 64px 48px 56px;
+      text-align: center;
+      background: linear-gradient(160deg, rgba(10, 22, 34, .92), rgba(6, 10, 20, .96));
+      border: 1px solid rgba(0, 229, 255, .35);
+      clip-path: polygon(0 18px, 18px 0, calc(100% - 18px) 0, 100% 18px, 100% calc(100% - 18px), calc(100% - 18px) 100%, 18px 100%, 0 calc(100% - 18px));
+      box-shadow: 0 0 60px rgba(0, 229, 255, .10), 0 20px 80px rgba(0, 0, 0, .6);
+      animation: cardIn .8s cubic-bezier(.2, .8, .2, 1) both;
+    }
+    @keyframes cardIn {
+      from { opacity: 0; transform: translateY(24px) scale(.97); }
+      to { opacity: 1; transform: none; }
+    }
+    .card::before, .card::after {
+      content: "";
+      position: absolute;
+      width: 26px;
+      height: 26px;
+      pointer-events: none;
+    }
+    .card::before {
+      top: 8px; left: 8px;
+      border-top: 2px solid var(--cyan);
+      border-left: 2px solid var(--cyan);
+    }
+    .card::after {
+      bottom: 8px; right: 8px;
+      border-bottom: 2px solid var(--purple);
+      border-right: 2px solid var(--purple);
     }
 
-    @keyframes fadeIn {
-      from { opacity: 0; transform: translateY(20px); }
-      to { opacity: 1; transform: translateY(0); }
+    /* 头像 + 双光环 */
+    .avatar-wrap {
+      position: relative;
+      width: 112px;
+      height: 112px;
+      margin: 0 auto 34px;
+    }
+    .ring {
+      position: absolute;
+      inset: 0;
+      border: 1px solid rgba(0, 229, 255, .45);
+      border-radius: 50%;
+      animation: spin 8s linear infinite;
+    }
+    .ring::before {
+      content: "";
+      position: absolute;
+      top: -3px;
+      left: 50%;
+      width: 6px;
+      height: 6px;
+      background: var(--cyan);
+      border-radius: 50%;
+      box-shadow: 0 0 12px var(--cyan);
+      transform: translateX(-50%);
+    }
+    .ring2 {
+      inset: 10px;
+      border: 1px dashed rgba(176, 38, 255, .5);
+      animation: spin 12s linear reverse infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .avatar {
+      position: absolute;
+      inset: 20px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, rgba(0, 229, 255, .18), rgba(176, 38, 255, .25));
+      border: 1px solid rgba(0, 229, 255, .6);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 38px;
+      font-weight: 600;
+      color: #fff;
+      text-shadow: 0 0 18px var(--cyan);
+      box-shadow: 0 0 30px rgba(0, 229, 255, .25), inset 0 0 20px rgba(0, 229, 255, .15);
+    }
+
+    /* 姓名：霓虹渐变流动 */
+    .name {
+      font-size: 46px;
+      font-weight: 700;
+      letter-spacing: 10px;
+      margin-bottom: 20px;
+      background: linear-gradient(90deg, #00e5ff, #9d7bff, #00e5ff);
+      background-size: 200% auto;
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+      filter: drop-shadow(0 0 14px rgba(0, 229, 255, .35));
+      animation: shine 5s linear infinite;
+    }
+    @keyframes shine { to { background-position: 200% center; } }
+
+    .divider {
+      width: 120px;
+      height: 1px;
+      margin: 0 auto 26px;
+      background: linear-gradient(90deg, transparent, var(--cyan), transparent);
+    }
+
+    /* 身份：逐字揭示 */
+    .identity-chip {
+      display: inline-block;
+      padding: 10px 26px;
+      border: 1px solid rgba(0, 229, 255, .4);
+      background: rgba(0, 229, 255, .06);
+      clip-path: polygon(10px 0, 100% 0, calc(100% - 10px) 100%, 0 100%);
+      box-shadow: 0 0 20px rgba(0, 229, 255, .12);
+    }
+    .identity-text {
+      display: inline-block;
+      font-size: 16px;
+      letter-spacing: 4px;
+      color: var(--cyan);
+      text-shadow: 0 0 12px rgba(0, 229, 255, .6);
+      clip-path: inset(0 100% 0 0);
+      animation: reveal 2.2s steps(8) .8s forwards;
+    }
+    @keyframes reveal { to { clip-path: inset(0 0 0 0); } }
+
+    .tag {
+      margin-top: 28px;
+      font-size: 10px;
+      letter-spacing: 3px;
+      color: var(--muted);
     }
 
     @media (max-width: 600px) {
-      .profile-card { padding: 40px 32px; }
-      .name { font-size: 26px; }
+      .card { padding: 48px 24px 40px; }
+      .name { font-size: 32px; letter-spacing: 6px; }
+      .identity-text { font-size: 13px; letter-spacing: 2px; }
+      .hud { font-size: 9px; }
+      .hud-tl, .hud-tr { top: 14px; }
+      .hud-bl, .hud-br { bottom: 14px; }
+      .hud-tl, .hud-bl { left: 14px; }
+      .hud-tr, .hud-br { right: 14px; }
     }
   </style>
 </head>
 <body>
-  <div class="profile-card">
-    <div class="avatar">孙</div>
+  <div class="glow"></div>
+  <div class="grid"></div>
+  <div class="scan"></div>
+
+  <div class="hud hud-tl">SYS.PROFILE // 001</div>
+  <div class="hud hud-tr"><span class="dot"></span>ONLINE</div>
+  <div class="hud hud-bl">COMET_LAB</div>
+  <div class="hud hud-br">ID: SW-2026</div>
+
+  <div class="card">
+    <div class="avatar-wrap">
+      <div class="ring"></div>
+      <div class="ring ring2"></div>
+      <div class="avatar">孙</div>
+    </div>
     <h1 class="name">孙伟航</h1>
-    <div class="identity">彗星实验室成员</div>
+    <div class="divider"></div>
+    <div class="identity-chip"><span class="identity-text">彗星实验室成员</span></div>
+    <div class="tag">IDENTITY VERIFIED</div>
   </div>
 </body>
 </html>
