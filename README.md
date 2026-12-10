@@ -35,7 +35,7 @@ python -m http.server 8000
 
 <https://sun6weihang.github.io/>
 
-> 说明：作业说明中的 `localhost:123456` 超过了合法端口范围（最大 65535），实际部署时会改用有效端口，例如 `12345`。
+> 说明：浏览器访问端口按最新作业要求使用 `12312`；原说明中的端口超出合法端口范围（最大 65535），已按最新要求调整。
 
 ## 任务三：Dockerfile 构建与运行
 
@@ -57,10 +57,10 @@ CMD ["nginx", "-g", "daemon off;"]
 
 ```bash
 docker build -t sun6weihang-profile:1.0 .
-docker run -d --name profile-web -p 12345:80 sun6weihang-profile:1.0
+docker run -d --name profile-web -p 12312:80 sun6weihang-profile:1.0
 ```
 
-然后访问 <http://localhost:12345>。
+然后访问 <http://localhost:12312>。
 
 ### 问题回答
 
@@ -77,7 +77,7 @@ nginx 是成熟的静态 Web 服务器，处理静态 HTML 性能好、配置简
 
 **3. EXPOSE 声明的端口，和运行时把端口映射到宿主机，有什么区别？**
 
-`EXPOSE 80` 只是镜像的声明/文档，告诉使用者这个容器内部服务监听 80，并不会真的把端口暴露给宿主机或外部网络。真正可访问靠运行时的 `-p 12345:80`：它创建一条端口映射，把宿主机的 12345 转发到容器的 80，浏览器访问宿主机 12345 才能到达容器里的 nginx。
+`EXPOSE 80` 只是镜像的声明/文档，告诉使用者这个容器内部服务监听 80，并不会真的把端口暴露给宿主机或外部网络。真正可访问靠运行时的 `-p 12312:80`：它创建一条端口映射，把宿主机的 12312 转发到容器的 80，浏览器访问宿主机 12312 才能到达容器里的 nginx。
 
 **4. 修改页面后为什么要重新构建镜像？只重启容器行不行？**
 
@@ -135,13 +135,13 @@ nginx 是成熟的静态 Web 服务器，处理静态 HTML 性能好、配置简
 docker compose up -d --build
 ```
 
-然后访问 <http://localhost:12345>。停止并清理：
+然后访问 <http://localhost:12312>。停止并清理：
 
 ```bash
 docker compose down
 ```
 
-> 作业说明里的 `123456` 超出合法端口范围，这里把宿主机端口改为 `12345`。
+> 按最新作业要求，宿主机端口改为 `12312`（原 `123456` 超出合法端口范围）。
 
 ### 涉及文件
 
@@ -159,7 +159,7 @@ Docker Compose 是用一个 YAML 文件定义和管理多个容器的工具。�
 在 `services` 下定义 `web` 和 `proxy`：
 
 - `web` 用 `build: .` 基于本仓库的 Dockerfile 构建，只写 `expose: ["80"]`，表示容器内 80 端口对同一网络中的其他容器可见，**不发布到宿主机**。
-- `proxy` 直接使用 `nginx:1.27-alpine` 镜像，通过 `volumes` 挂载 `proxy/nginx.conf`，并用 `ports: ["12345:80"]` 把宿主机 12345 映射到容器 80。
+- `proxy` 直接使用 `nginx:1.27-alpine` 镜像，通过 `volumes` 挂载 `proxy/nginx.conf`，并用 `ports: ["12312:80"]` 把宿主机 12312 映射到容器 80。
 
 因此只有 `proxy` 需要发布端口，它是外部流量进入的唯一入口。
 
@@ -181,6 +181,6 @@ Compose 会为项目创建一个 bridge 网络；本例显式命名为 `profile-
 
 ## 访问截图
 
-`docker compose up -d --build` 启动后，浏览器访问 <http://localhost:12345> 的结果如下：
+`docker compose up -d --build` 启动后，浏览器访问 <http://localhost:12312> 的结果如下：
 
-![访问 localhost:12345 的个人主页](screenshots/localhost-12345.png)
+![访问 localhost:12312 的个人主页](screenshots/localhost-12312.png)
