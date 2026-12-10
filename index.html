@@ -379,80 +379,89 @@
         return r + ',' + g + ',' + b;
       }
 
-      function loop(now) {
-        ctx.clearRect(0, 0, W, H);
+      function loop() {
+        // 统一时间源：全部用 performance.now()，与事件回调一致，避免时间基准不同导致负数半径
+        const now = performance.now();
+        try {
+          ctx.clearRect(0, 0, W, H);
 
-        // 光晕缓动跟随
-        mouse.gx += (mouse.x - mouse.gx) * 0.16;
-        mouse.gy += (mouse.y - mouse.gy) * 0.16;
-        glow.style.transform = 'translate(' + mouse.gx + 'px,' + mouse.gy + 'px) translate(-50%,-50%)';
+          // 光晕缓动跟随
+          mouse.gx += (mouse.x - mouse.gx) * 0.16;
+          mouse.gy += (mouse.y - mouse.gy) * 0.16;
+          glow.style.transform = 'translate(' + mouse.gx + 'px,' + mouse.gy + 'px) translate(-50%,-50%)';
 
-        ctx.globalCompositeOperation = 'lighter';
+          ctx.globalCompositeOperation = 'lighter';
 
-        // 清理过期轨迹点
-        while (tail.length && now - tail[0].t > TAIL_LIFE) tail.shift();
+          // 清理过期轨迹点
+          while (tail.length && now - tail[0].t > TAIL_LIFE) tail.shift();
 
-        // 长渐变光带拖尾：沿轨迹逐段绘制，前端粗亮、尾端细淡
-        if (tail.length > 1) {
-          ctx.lineCap = 'round';
-          ctx.lineJoin = 'round';
-          const n = tail.length;
-          for (let i = 1; i < n; i++) {
-            const p0 = tail[i - 1], p1 = tail[i];
-            const age = now - p1.t;
-            const fade = Math.max(0, 1 - age / TAIL_LIFE);
-            if (fade <= 0) continue;
-            const t = i / (n - 1);            // 0=最老 1=最新
-            const w = 1.5 + 11 * t * fade;    // 前端更粗
-            const rgb = tailColor(t);
-            // 外层柔光
+          // 长渐变光带拖尾：沿轨迹逐段绘制，前端粗亮、尾端细淡
+          if (tail.length > 1) {
+            ctx.lineCap = 'round';
+            ctx.lineJoin = 'round';
+            const n = tail.length;
+            for (let i = 1; i < n; i++) {
+              const p0 = tail[i - 1], p1 = tail[i];
+              const age = Math.max(0, now - p1.t);
+              const fade = Math.max(0, 1 - age / TAIL_LIFE);
+              if (fade <= 0) continue;
+              const t = i / (n - 1);            // 0=最老 1=最新
+              const w = 1.5 + 11 * t * fade;    // 前端更粗
+              const rgb = tailColor(t);
+              // 外层柔光
+              ctx.beginPath();
+              ctx.moveTo(p0.x, p0.y);
+              ctx.lineTo(p1.x, p1.y);
+              ctx.strokeStyle = 'rgba(' + rgb + ',' + (0.10 * fade) + ')';
+              ctx.lineWidth = w * 2.6;
+              ctx.stroke();
+              // 内层亮芯
+              ctx.beginPath();
+              ctx.moveTo(p0.x, p0.y);
+              ctx.lineTo(p1.x, p1.y);
+              ctx.strokeStyle = 'rgba(' + rgb + ',' + (0.85 * fade) + ')';
+              ctx.lineWidth = w;
+              ctx.stroke();
+            }
+          }
+
+          // 冲击环（半径做非负保护，杜绝 IndexSizeError）
+          for (let i = rings.length - 1; i >= 0; i--) {
+            const r = rings[i];
+            const p = (now - r.born) / r.life;
+            if (p >= 1) { rings.splice(i, 1); continue; }
+            const radius = Math.max(0, p * 90);
             ctx.beginPath();
-            ctx.moveTo(p0.x, p0.y);
-            ctx.lineTo(p1.x, p1.y);
-            ctx.strokeStyle = 'rgba(' + rgb + ',' + (0.10 * fade) + ')';
-            ctx.lineWidth = w * 2.6;
-            ctx.stroke();
-            // 内层亮芯
-            ctx.beginPath();
-            ctx.moveTo(p0.x, p0.y);
-            ctx.lineTo(p1.x, p1.y);
-            ctx.strokeStyle = 'rgba(' + rgb + ',' + (0.85 * fade) + ')';
-            ctx.lineWidth = w;
+            ctx.arc(r.x, r.y, radius, 0, Math.PI * 2);
+            ctx.strokeStyle = 'rgba(0,229,255,' + Math.max(0, (1 - p) * 0.8) + ')';
+            ctx.lineWidth = Math.max(0.5, 2 * (1 - p) + 0.5);
             ctx.stroke();
           }
-        }
 
-        // 冲击环
-        for (let i = rings.length - 1; i >= 0; i--) {
-          const r = rings[i];
-          const p = (now - r.born) / r.life;
-          if (p >= 1) { rings.splice(i, 1); continue; }
-          ctx.beginPath();
-          ctx.arc(r.x, r.y, p * 90, 0, Math.PI * 2);
-          ctx.strokeStyle = 'rgba(0,229,255,' + (1 - p) * 0.8 + ')';
-          ctx.lineWidth = 2 * (1 - p) + 0.5;
-          ctx.stroke();
+          // 点击火花
+          for (let i = sparks.length - 1; i >= 0; i--) {
+            const s = sparks[i];
+            const age = now - s.born;
+            if (age >= s.life) { sparks.splice(i, 1); continue; }
+            s.x += s.vx;
+            s.y += s.vy;
+            s.vy += 0.06;
+            s.vx *= 0.985;
+            s.vy *= 0.985;
+            const fade = Math.min(1, Math.max(0, 1 - age / s.life));
+            ctx.beginPath();
+            ctx.arc(s.x, s.y, Math.max(0.1, s.size * fade), 0, Math.PI * 2);
+            ctx.fillStyle = 'rgba(' + s.color + ',' + fade + ')';
+            ctx.fill();
+          }
+        } catch (err) {
+          // 任何渲染异常都不允许中断动画循环
+          console.warn('fx loop error:', err);
+        } finally {
+          ctx.globalCompositeOperation = 'source-over';
+          // 无论是否出错，都继续下一帧，彻底避免动画卡死
+          requestAnimationFrame(loop);
         }
-
-        // 点击火花
-        for (let i = sparks.length - 1; i >= 0; i--) {
-          const s = sparks[i];
-          const age = now - s.born;
-          if (age >= s.life) { sparks.splice(i, 1); continue; }
-          s.x += s.vx;
-          s.y += s.vy;
-          s.vy += 0.06;
-          s.vx *= 0.985;
-          s.vy *= 0.985;
-          const fade = 1 - age / s.life;
-          ctx.beginPath();
-          ctx.arc(s.x, s.y, s.size * fade, 0, Math.PI * 2);
-          ctx.fillStyle = 'rgba(' + s.color + ',' + fade + ')';
-          ctx.fill();
-        }
-
-        ctx.globalCompositeOperation = 'source-over';
-        requestAnimationFrame(loop);
       }
       requestAnimationFrame(loop);
     })();
