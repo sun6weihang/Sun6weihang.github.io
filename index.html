@@ -20,10 +20,6 @@
       background: radial-gradient(ellipse 90% 70% at 50% 115%, #0b1b3d 0%, #050a18 55%, var(--bg) 100%);
       color: #e6faff;
       font-family: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, -apple-system, "PingFang SC", "Microsoft YaHei", monospace;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      position: relative;
       overflow: hidden;
     }
 
@@ -58,15 +54,14 @@
       will-change: transform;
     }
 
-    /* 拖尾画布（保留鼠标跟随光带，去掉点击火花） */
+    /* 鼠标拖尾画布 */
     #fx { position: fixed; inset: 0; pointer-events: none; z-index: 60; }
 
     /* HUD 装饰文字 */
     .hud {
       position: absolute;
       z-index: 3;
-      font-size: 11px;
-      letter-spacing: 2px;
+      font-size: 11px; letter-spacing: 2px;
       color: var(--muted);
       text-transform: uppercase;
     }
@@ -86,97 +81,6 @@
     }
     @keyframes blink { 50% { opacity: .25; } }
 
-    /* 卡片舞台 */
-    .card-stage {
-      position: relative;
-      z-index: 4;
-      perspective: 1000px;
-      transition: transform .12s ease-out;
-      will-change: transform;
-    }
-    .card {
-      position: relative;
-      width: min(92vw, 560px);
-      padding: 64px 48px 56px;
-      text-align: center;
-      background: linear-gradient(160deg, rgba(10,22,34,.92), rgba(6,10,20,.96));
-      border: 1px solid rgba(0, 229, 255, .35);
-      clip-path: polygon(0 18px, 18px 0, calc(100% - 18px) 0, 100% 18px, 100% calc(100% - 18px), calc(100% - 18px) 100%, 18px 100%, 0 calc(100% - 18px));
-      box-shadow: 0 0 60px rgba(0,229,255,.10), 0 20px 80px rgba(0,0,0,.6);
-      animation: cardIn .8s cubic-bezier(.2,.8,.2,1) both;
-      transform-style: preserve-3d;
-    }
-    @keyframes cardIn {
-      from { opacity: 0; transform: translateY(24px) scale(.97); }
-      to   { opacity: 1; transform: none; }
-    }
-    .card::before, .card::after {
-      content: ""; position: absolute; width: 26px; height: 26px; pointer-events: none;
-    }
-    .card::before { top: 8px; left: 8px; border-top: 2px solid var(--cyan); border-left: 2px solid var(--cyan); }
-    .card::after { bottom: 8px; right: 8px; border-bottom: 2px solid var(--purple); border-right: 2px solid var(--purple); }
-
-    .avatar-wrap {
-      position: relative; width: 112px; height: 112px; margin: 0 auto 34px;
-      transform: translateZ(40px);
-    }
-    .ring {
-      position: absolute; inset: 0;
-      border: 1px solid rgba(0,229,255,.45); border-radius: 50%;
-      animation: spin 8s linear infinite;
-    }
-    .ring::before {
-      content: ""; position: absolute; top: -3px; left: 50%;
-      width: 6px; height: 6px; border-radius: 50%;
-      background: var(--cyan); box-shadow: 0 0 12px var(--cyan);
-      transform: translateX(-50%);
-    }
-    .ring2 { inset: 10px; border: 1px dashed rgba(176,38,255,.5); animation: spin 12s linear reverse infinite; }
-    @keyframes spin { to { transform: rotate(360deg); } }
-    .avatar {
-      position: absolute; inset: 20px; border-radius: 50%;
-      background: linear-gradient(135deg, rgba(0,229,255,.18), rgba(176,38,255,.25));
-      border: 1px solid rgba(0,229,255,.6);
-      display: flex; align-items: center; justify-content: center;
-      font-size: 38px; font-weight: 600; color: #fff;
-      text-shadow: 0 0 18px var(--cyan);
-      box-shadow: 0 0 30px rgba(0,229,255,.25), inset 0 0 20px rgba(0,229,255,.15);
-    }
-    .name {
-      font-size: 46px; font-weight: 700; letter-spacing: 10px; margin-bottom: 20px;
-      background: linear-gradient(90deg, #00e5ff, #9d7bff, #00e5ff);
-      background-size: 200% auto;
-      -webkit-background-clip: text; background-clip: text;
-      -webkit-text-fill-color: transparent;
-      filter: drop-shadow(0 0 14px rgba(0,229,255,.35));
-      animation: shine 5s linear infinite;
-      transform: translateZ(30px);
-    }
-    @keyframes shine { to { background-position: 200% center; } }
-    .divider {
-      width: 120px; height: 1px; margin: 0 auto 26px;
-      background: linear-gradient(90deg, transparent, var(--cyan), transparent);
-      transform: translateZ(20px);
-    }
-    .identity-chip {
-      display: inline-block; padding: 10px 26px;
-      border: 1px solid rgba(0,229,255,.4); background: rgba(0,229,255,.06);
-      clip-path: polygon(10px 0, 100% 0, calc(100% - 10px) 100%, 0 100%);
-      box-shadow: 0 0 20px rgba(0,229,255,.12);
-      transform: translateZ(35px);
-    }
-    .identity-text {
-      display: inline-block; font-size: 16px; letter-spacing: 4px; color: var(--cyan);
-      text-shadow: 0 0 12px rgba(0,229,255,.6);
-      clip-path: inset(0 100% 0 0);
-      animation: reveal 2.2s steps(8) .8s forwards;
-    }
-    @keyframes reveal { to { clip-path: inset(0 0 0 0); } }
-    .tag {
-      margin-top: 28px; font-size: 10px; letter-spacing: 3px; color: var(--muted);
-      transform: translateZ(15px);
-    }
-
     /* ---------- 可点击星球 ---------- */
     .planet {
       position: absolute;
@@ -184,13 +88,13 @@
       cursor: pointer;
       transition: transform .3s ease;
     }
-    .planet:hover { transform: scale(1.18); z-index: 6; }
+    .planet:hover { transform: scale(1.14); z-index: 6; }
     .planet-label {
       position: absolute;
-      left: 50%; top: calc(100% + 9px);
+      left: 50%; top: calc(100% + 10px);
       transform: translateX(-50%);
       white-space: nowrap;
-      font-size: 10px; letter-spacing: 1px;
+      font-size: 11px; letter-spacing: 2px;
       color: var(--cyan);
       text-shadow: 0 0 8px rgba(0,229,255,.8);
       opacity: 0;
@@ -198,12 +102,38 @@
     }
     .planet:hover .planet-label { opacity: 1; }
 
-    .earth, .moon, .mars, .saturn {
+    .sun, .earth, .moon, .mars, .saturn {
       width: var(--size, 90px);
       height: var(--size, 90px);
       border-radius: 50%;
       position: relative;
     }
+
+    /* 太阳：炽热黄橙 + 旋转放射光芒 */
+    .sun {
+      background:
+        radial-gradient(circle at 36% 30%, rgba(255,255,255,.75), transparent 24%),
+        radial-gradient(circle at 50% 46%, #ffe066, #ff9e2c 55%, #e8541a);
+      box-shadow: 0 0 44px rgba(255,150,40,.75), inset -10px -8px 22px rgba(180,40,0,.3);
+      animation: sunGlow 3s ease-in-out infinite alternate;
+    }
+    .sun::before {
+      content: "";
+      position: absolute;
+      inset: -22%;
+      border-radius: 50%;
+      background: repeating-conic-gradient(from 0deg, rgba(255,180,60,.38) 0deg 7deg, transparent 7deg 18deg);
+      -webkit-mask: radial-gradient(circle, transparent 60%, #000 62%, #000 74%, transparent 76%);
+      mask: radial-gradient(circle, transparent 60%, #000 62%, #000 74%, transparent 76%);
+      animation: spin 20s linear infinite;
+      pointer-events: none;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    @keyframes sunGlow {
+      from { box-shadow: 0 0 36px rgba(255,150,40,.6), inset -10px -8px 22px rgba(180,40,0,.3); }
+      to   { box-shadow: 0 0 64px rgba(255,170,60,.95), inset -10px -8px 22px rgba(180,40,0,.3); }
+    }
+
     /* 地球：蓝色海洋 + 绿色大陆 */
     .earth {
       background:
@@ -250,10 +180,12 @@
       pointer-events: none;
     }
 
-    .planet-earth   { left: 6%;  top: 20%; --size: 98px; }
-    .planet-moon    { right: 8%; top: 24%; --size: 62px; }
-    .planet-mars    { left: 12%; bottom: 16%; --size: 76px; }
-    .planet-saturn  { right: 13%; bottom: 13%; --size: 88px; }
+    /* 放大后的五星球布局 */
+    .planet-sun    { left: 7%;  top: 16%; --size: 148px; }
+    .planet-earth  { right: 9%; top: 18%; --size: 124px; }
+    .planet-saturn { left: calc(50% - 66px); top: calc(50% - 66px); --size: 132px; }
+    .planet-moon   { left: 15%; bottom: 13%; --size: 90px; }
+    .planet-mars   { right: 15%; bottom: 15%; --size: 108px; }
 
     /* ---------- 星球探索视图 ---------- */
     .explore {
@@ -272,7 +204,7 @@
 
     .scene { position: relative; text-align: center; width: 100%; }
     .explore-planet {
-      --size: 260px;
+      --size: 300px;
       margin: 0 auto;
       animation: floatY 5s ease-in-out infinite;
     }
@@ -281,7 +213,7 @@
       50% { transform: translateY(-12px); }
     }
     .explore-name {
-      margin-top: 20px;
+      margin-top: 18px;
       font-size: 13px; letter-spacing: 5px;
       color: var(--cyan);
       text-shadow: 0 0 14px rgba(0,229,255,.7);
@@ -291,7 +223,7 @@
     .astronaut {
       display: block;
       width: 116px;
-      margin: 18px auto 0;
+      margin: 16px auto 0;
       cursor: pointer;
       background: none;
       border: 0;
@@ -300,16 +232,17 @@
       filter: drop-shadow(0 0 16px rgba(0,229,255,.45));
     }
     .astronaut:hover { transform: scale(1.12); filter: drop-shadow(0 0 24px rgba(0,229,255,.8)); }
-    .astronaut svg { width: 100%; height: auto; display: block; }
+    .astro { display: none; width: 100%; height: auto; }
+    .astro.active { display: block; }
 
     .bubble {
       position: absolute;
       left: 50%;
-      bottom: 128px;
+      bottom: 130px;
       transform: translate(-50%, 12px) scale(.9);
       opacity: 0;
       pointer-events: none;
-      padding: 13px 22px;
+      padding: 13px 24px;
       background: rgba(232, 250, 255, .96);
       color: #06243a;
       border-radius: 14px;
@@ -351,9 +284,6 @@
     }
 
     @media (max-width: 600px) {
-      .card { padding: 48px 24px 40px; }
-      .name { font-size: 32px; letter-spacing: 6px; }
-      .identity-text { font-size: 13px; letter-spacing: 2px; }
       .hud { font-size: 9px; }
       .hud-tl, .hud-tr { top: 14px; }
       .hud-bl, .hud-br { bottom: 14px; }
@@ -361,13 +291,14 @@
       .hud-tr, .hud-br { right: 14px; }
       .cursor-glow { width: 220px; height: 220px; }
       .planet-label { display: none; }
-      .planet-earth   { left: 3%;  top: 11%; --size: 56px; }
-      .planet-moon    { right: 4%; top: 13%; --size: 40px; }
-      .planet-mars    { left: 5%;  bottom: 11%; --size: 48px; }
-      .planet-saturn  { right: 5%; bottom: 9%; --size: 54px; }
-      .explore-planet { --size: 180px; }
-      .astronaut { width: 90px; }
-      .bubble { bottom: 100px; font-size: 14px; padding: 10px 16px; }
+      .planet-sun    { left: 3%;  top: 11%; --size: 70px; }
+      .planet-earth  { right: 4%; top: 13%; --size: 58px; }
+      .planet-saturn { left: calc(50% - 37px); top: calc(50% - 37px); --size: 74px; }
+      .planet-moon   { left: 5%;  bottom: 11%; --size: 44px; }
+      .planet-mars   { right: 5%; bottom: 13%; --size: 52px; }
+      .explore-planet { --size: 190px; }
+      .astronaut { width: 92px; }
+      .bubble { bottom: 102px; font-size: 14px; padding: 10px 16px; }
       .explore-tip { right: 14px; bottom: 14px; font-size: 9px; }
     }
   </style>
@@ -383,33 +314,42 @@
   <div class="hud hud-bl">COMET_LAB</div>
   <div class="hud hud-br">ID: SW-2026</div>
 
-  <div class="card-stage" id="cardStage">
-    <div class="card">
-      <div class="avatar-wrap">
-        <div class="ring"></div>
-        <div class="ring ring2"></div>
-        <div class="avatar">孙</div>
-      </div>
-      <h1 class="name">孙伟航</h1>
-      <div class="divider"></div>
-      <div class="identity-chip"><span class="identity-text">彗星实验室成员</span></div>
-      <div class="tag">IDENTITY VERIFIED</div>
-    </div>
-  </div>
-
-  <!-- 星空中的可点击星球 -->
+  <!-- 星空中的五颗可点击星球 -->
+  <div class="planet sun planet-sun" data-planet="sun"><span class="planet-label">太阳 · 点击探索</span></div>
   <div class="planet earth planet-earth" data-planet="earth"><span class="planet-label">地球 · 点击探索</span></div>
+  <div class="planet saturn planet-saturn" data-planet="saturn"><span class="planet-label">土星 · 点击探索</span></div>
   <div class="planet moon planet-moon" data-planet="moon"><span class="planet-label">月球 · 点击探索</span></div>
   <div class="planet mars planet-mars" data-planet="mars"><span class="planet-label">火星 · 点击探索</span></div>
-  <div class="planet saturn planet-saturn" data-planet="saturn"><span class="planet-label">土星 · 点击探索</span></div>
 
   <!-- 星球探索视图 -->
   <div class="explore" id="explore" hidden>
     <div class="scene">
       <div class="explore-planet earth" id="explorePlanet"></div>
       <div class="explore-name" id="exploreName">EARTH</div>
+
       <button class="astronaut" id="astronaut" aria-label="点击小人">
-        <svg viewBox="0 0 120 140" xmlns="http://www.w3.org/2000/svg">
+        <!-- 太阳：戴墨镜的火焰宇航员 -->
+        <svg class="astro astro-sun" data-astro="sun" viewBox="0 0 120 140" xmlns="http://www.w3.org/2000/svg">
+          <g fill="#ff9d2e" opacity=".9">
+            <path d="M60 4 L67 21 L60 17 L53 21 Z"/>
+            <path d="M30 14 L40 28 L33 27 L28 32 Z"/>
+            <path d="M90 14 L80 28 L87 27 L92 32 Z"/>
+          </g>
+          <ellipse cx="60" cy="132" rx="30" ry="5" fill="rgba(0,0,0,.3)"/>
+          <rect x="24" y="56" width="72" height="56" rx="20" fill="#e8641f"/>
+          <path d="M32 70 Q12 80 18 98" stroke="#ff9a4d" stroke-width="14" fill="none" stroke-linecap="round"/>
+          <path d="M88 70 Q108 80 102 98" stroke="#ff9a4d" stroke-width="14" fill="none" stroke-linecap="round"/>
+          <path d="M47 108 L43 126" stroke="#f57c35" stroke-width="16" stroke-linecap="round"/>
+          <path d="M73 108 L77 126" stroke="#f57c35" stroke-width="16" stroke-linecap="round"/>
+          <rect x="34" y="60" width="52" height="50" rx="18" fill="#ff8c42"/>
+          <circle cx="60" cy="42" r="30" fill="#fff0cf" stroke="#ffb056" stroke-width="2"/>
+          <rect x="42" y="36" width="36" height="13" rx="6" fill="#1b1b2e"/>
+          <path d="M46 39 h11" stroke="#00e5ff" stroke-width="2" stroke-linecap="round"/>
+          <circle cx="60" cy="82" r="6" fill="#ffe066"/>
+        </svg>
+
+        <!-- 地球：经典蓝白宇航员 -->
+        <svg class="astro astro-earth" data-astro="earth" viewBox="0 0 120 140" xmlns="http://www.w3.org/2000/svg">
           <ellipse cx="60" cy="132" rx="32" ry="5" fill="rgba(0,0,0,.35)"/>
           <rect x="22" y="54" width="76" height="58" rx="20" fill="#cddfea"/>
           <path d="M34 68 Q14 78 20 98" stroke="#f2fbff" stroke-width="14" fill="none" stroke-linecap="round"/>
@@ -423,8 +363,63 @@
           <circle cx="60" cy="80" r="7" fill="#00e5ff"/>
           <rect x="52" y="92" width="16" height="4" rx="2" fill="#b026ff"/>
         </svg>
+
+        <!-- 月球：低重力跳跃小人 -->
+        <svg class="astro astro-moon" data-astro="moon" viewBox="0 0 120 140" xmlns="http://www.w3.org/2000/svg">
+          <ellipse cx="60" cy="132" rx="26" ry="4" fill="rgba(0,0,0,.3)"/>
+          <g transform="rotate(-12 60 70)">
+            <rect x="26" y="56" width="68" height="54" rx="20" fill="#cfd8e0"/>
+            <path d="M32 68 Q10 58 12 40" stroke="#eef4f8" stroke-width="14" fill="none" stroke-linecap="round"/>
+            <path d="M88 68 Q106 62 108 46" stroke="#eef4f8" stroke-width="14" fill="none" stroke-linecap="round"/>
+            <path d="M46 106 Q34 116 30 124" stroke="#dce6ee" stroke-width="16" fill="none" stroke-linecap="round"/>
+            <path d="M74 106 Q84 114 90 120" stroke="#dce6ee" stroke-width="16" fill="none" stroke-linecap="round"/>
+            <rect x="34" y="60" width="52" height="50" rx="18" fill="#f4f9fc"/>
+            <circle cx="60" cy="42" r="29" fill="#f8fdff" stroke="#b8ccda" stroke-width="2"/>
+            <ellipse cx="60" cy="44" rx="20" ry="16" fill="#2a3f57"/>
+            <path d="M48 38 Q60 31 72 38" stroke="rgba(255,255,255,.5)" stroke-width="3" fill="none" stroke-linecap="round"/>
+            <circle cx="60" cy="80" r="6" fill="#9aa1a9"/>
+          </g>
+          <circle cx="18" cy="112" r="2" fill="#dee3e8" opacity=".7"/>
+          <circle cx="104" cy="104" r="1.5" fill="#dee3e8" opacity=".6"/>
+        </svg>
+
+        <!-- 火星：举旗宇航员 -->
+        <svg class="astro astro-mars" data-astro="mars" viewBox="0 0 120 140" xmlns="http://www.w3.org/2000/svg">
+          <ellipse cx="60" cy="132" rx="30" ry="5" fill="rgba(0,0,0,.3)"/>
+          <path d="M96 24 L96 96" stroke="#e8d8c0" stroke-width="3" stroke-linecap="round"/>
+          <path d="M96 26 L118 32 L96 40 Z" fill="#e87942"/>
+          <rect x="24" y="56" width="70" height="54" rx="20" fill="#b44622"/>
+          <path d="M32 70 Q12 80 18 98" stroke="#e06a3a" stroke-width="14" fill="none" stroke-linecap="round"/>
+          <path d="M88 68 Q100 62 96 48" stroke="#e06a3a" stroke-width="14" fill="none" stroke-linecap="round"/>
+          <path d="M47 108 L43 126" stroke="#c9552a" stroke-width="16" stroke-linecap="round"/>
+          <path d="M73 108 L77 126" stroke="#c9552a" stroke-width="16" stroke-linecap="round"/>
+          <rect x="34" y="60" width="52" height="50" rx="18" fill="#d15e30"/>
+          <circle cx="60" cy="42" r="30" fill="#fff2e8" stroke="#e88a5a" stroke-width="2"/>
+          <ellipse cx="60" cy="44" rx="20" ry="16" fill="#3a2418"/>
+          <path d="M48 38 Q60 31 72 38" stroke="rgba(255,255,255,.5)" stroke-width="3" fill="none" stroke-linecap="round"/>
+          <circle cx="60" cy="80" r="6" fill="#ffd0a8"/>
+        </svg>
+
+        <!-- 土星：带光环漂浮宇航员 -->
+        <svg class="astro astro-saturn" data-astro="saturn" viewBox="0 0 120 140" xmlns="http://www.w3.org/2000/svg">
+          <ellipse cx="60" cy="132" rx="26" ry="4" fill="rgba(0,0,0,.3)"/>
+          <g transform="rotate(14 60 70)">
+            <rect x="26" y="56" width="68" height="54" rx="20" fill="#c99b4e"/>
+            <path d="M32 68 Q14 56 16 42" stroke="#f2d89a" stroke-width="14" fill="none" stroke-linecap="round"/>
+            <path d="M88 68 Q106 80 102 96" stroke="#f2d89a" stroke-width="14" fill="none" stroke-linecap="round"/>
+            <path d="M46 106 Q36 114 32 122" stroke="#e0bd76" stroke-width="16" fill="none" stroke-linecap="round"/>
+            <path d="M74 106 Q84 112 88 118" stroke="#e0bd76" stroke-width="16" fill="none" stroke-linecap="round"/>
+            <rect x="34" y="60" width="52" height="50" rx="18" fill="#e6c47c"/>
+            <circle cx="60" cy="42" r="29" fill="#fff8e6" stroke="#d9b46a" stroke-width="2"/>
+            <ellipse cx="60" cy="44" rx="20" ry="16" fill="#3d3320"/>
+            <path d="M48 38 Q60 31 72 38" stroke="rgba(255,255,255,.55)" stroke-width="3" fill="none" stroke-linecap="round"/>
+            <circle cx="60" cy="80" r="6" fill="#b026ff"/>
+          </g>
+          <ellipse cx="60" cy="82" rx="58" ry="16" fill="none" stroke="rgba(235,210,155,.7)" stroke-width="3" transform="rotate(-12 60 82)"/>
+        </svg>
       </button>
-      <div class="bubble" id="bubble">我是孙伟航，你好啊</div>
+
+      <div class="bubble" id="bubble">你好，我是孙伟航</div>
     </div>
     <div class="explore-tip">右键返回星空</div>
   </div>
@@ -436,7 +431,6 @@
       const canvas = document.getElementById('fx');
       const ctx = canvas.getContext('2d');
       const glow = document.getElementById('cursorGlow');
-      const stage = document.getElementById('cardStage');
       let W = 0, H = 0, DPR = 1;
 
       function resize() {
@@ -538,7 +532,7 @@
         }
       }
 
-      // ---------- 鼠标拖尾（保留） ----------
+      // ---------- 鼠标拖尾 ----------
       resize();
       window.addEventListener('resize', resize);
 
@@ -556,9 +550,6 @@
           tail.push({ x: x, y: y, t: now });
           if (tail.length > TAIL_MAX) tail.shift();
         }
-        const rx = (y / H - 0.5) * -10;
-        const ry = (x / W - 0.5) * 10;
-        stage.style.transform = 'rotateX(' + rx.toFixed(2) + 'deg) rotateY(' + ry.toFixed(2) + 'deg)';
       }
       window.addEventListener('mousemove', onMove, { passive: true });
       window.addEventListener('touchmove', function (e) {
@@ -623,13 +614,23 @@
       const exploreName = document.getElementById('exploreName');
       const bubble = document.getElementById('bubble');
       const astronaut = document.getElementById('astronaut');
-      const names = { earth: 'EARTH / 地球', moon: 'MOON / 月球', mars: 'MARS / 火星', saturn: 'SATURN / 土星' };
+      const astros = document.querySelectorAll('.astro');
+      const names = {
+        sun: 'SUN / 太阳',
+        earth: 'EARTH / 地球',
+        moon: 'MOON / 月球',
+        mars: 'MARS / 火星',
+        saturn: 'SATURN / 土星'
+      };
 
       document.querySelectorAll('.planet').forEach(function (p) {
         p.addEventListener('click', function () {
           const type = p.getAttribute('data-planet');
           explorePlanet.className = 'explore-planet ' + type;
           exploreName.textContent = names[type] || type.toUpperCase();
+          astros.forEach(function (a) {
+            a.classList.toggle('active', a.getAttribute('data-astro') === type);
+          });
           bubble.classList.remove('show');
           explore.hidden = false;
         });
