@@ -3,12 +3,12 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>孙伟航 · PROFILE</title>
+  <title>孙伟航 · 彗星实验室</title>
   <style>
     :root {
       --cyan: #00e5ff;
       --purple: #b026ff;
-      --bg: #04070e;
+      --bg: #01030a;
       --muted: #6b8a9a;
     }
 
@@ -17,7 +17,7 @@
 
     body {
       min-height: 100vh;
-      background: var(--bg);
+      background: radial-gradient(ellipse 90% 70% at 50% 115%, #0b1b3d 0%, #050a18 55%, var(--bg) 100%);
       color: #e6faff;
       font-family: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, -apple-system, "PingFang SC", "Microsoft YaHei", monospace;
       display: flex;
@@ -27,41 +27,41 @@
       overflow: hidden;
     }
 
-    /* 背景光晕 */
+    /* 星空 + 彗星画布 */
+    #sky {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    /* 星云呼吸光晕 */
     .glow {
       position: absolute;
       inset: 0;
+      z-index: 1;
       background:
-        radial-gradient(ellipse 60% 50% at 50% 45%, rgba(0, 229, 255, .12), transparent 70%),
-        radial-gradient(ellipse 50% 40% at 50% 100%, rgba(176, 38, 255, .15), transparent 70%);
+        radial-gradient(ellipse 45% 38% at 20% 18%, rgba(0, 229, 255, .10), transparent 70%),
+        radial-gradient(ellipse 55% 45% at 80% 82%, rgba(176, 38, 255, .12), transparent 70%);
       pointer-events: none;
+      animation: nebula 9s ease-in-out infinite alternate;
+    }
+    @keyframes nebula {
+      from { opacity: .55; transform: scale(1); }
+      to   { opacity: 1;   transform: scale(1.08); }
     }
 
-    /* 动态网格 */
-    .grid {
-      position: absolute;
-      inset: 0;
-      background-image:
-        linear-gradient(rgba(0, 229, 255, .07) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(0, 229, 255, .07) 1px, transparent 1px);
-      background-size: 40px 40px;
-      -webkit-mask-image: radial-gradient(ellipse at center, #000 30%, transparent 80%);
-      mask-image: radial-gradient(ellipse at center, #000 30%, transparent 80%);
-      animation: gridShift 12s linear infinite;
-      pointer-events: none;
-    }
-    @keyframes gridShift { to { background-position: 40px 40px; } }
-
-    /* 扫描线 */
+    /* 实验室扫描线（极淡，保留观测感） */
     .scan {
       position: absolute;
+      z-index: 2;
       left: 0;
       right: 0;
       height: 2px;
       background: linear-gradient(90deg, transparent, var(--cyan), transparent);
       box-shadow: 0 0 18px 2px rgba(0, 229, 255, .5);
-      opacity: .6;
-      animation: scan 5s linear infinite;
+      opacity: .22;
+      animation: scan 6s linear infinite;
       pointer-events: none;
     }
     @keyframes scan { 0% { top: -5%; } 100% { top: 105%; } }
@@ -71,16 +71,16 @@
       position: fixed;
       top: 0;
       left: 0;
+      z-index: 3;
       width: 320px;
       height: 320px;
       border-radius: 50%;
       background: radial-gradient(circle, rgba(0, 229, 255, .16) 0%, rgba(176, 38, 255, .08) 40%, transparent 70%);
       pointer-events: none;
-      z-index: 1;
       will-change: transform;
     }
 
-    /* 粒子画布 */
+    /* 交互特效画布（拖尾 / 火花） */
     #fx {
       position: fixed;
       inset: 0;
@@ -91,11 +91,11 @@
     /* HUD 装饰文字 */
     .hud {
       position: absolute;
+      z-index: 3;
       font-size: 11px;
       letter-spacing: 2px;
       color: var(--muted);
       text-transform: uppercase;
-      z-index: 2;
     }
     .hud-tl { top: 28px; left: 32px; }
     .hud-tr { top: 28px; right: 32px; }
@@ -117,7 +117,7 @@
     /* 卡片舞台：承载鼠标倾斜 */
     .card-stage {
       position: relative;
-      z-index: 2;
+      z-index: 4;
       perspective: 1000px;
       transition: transform .12s ease-out;
       will-change: transform;
@@ -275,14 +275,14 @@
   </style>
 </head>
 <body>
+  <canvas id="sky"></canvas>
   <div class="glow"></div>
-  <div class="grid"></div>
   <div class="scan"></div>
   <div class="cursor-glow" id="cursorGlow"></div>
   <canvas id="fx"></canvas>
 
-  <div class="hud hud-tl">SYS.PROFILE // 001</div>
-  <div class="hud hud-tr"><span class="dot"></span>ONLINE</div>
+  <div class="hud hud-tl">COMET.LAB // OBSERVATORY</div>
+  <div class="hud hud-tr"><span class="dot"></span>SKY SCAN ACTIVE</div>
   <div class="hud hud-bl">COMET_LAB</div>
   <div class="hud hud-br">ID: SW-2026</div>
 
@@ -302,6 +302,8 @@
 
   <script>
     (function () {
+      const sky = document.getElementById('sky');
+      const sctx = sky.getContext('2d');
       const canvas = document.getElementById('fx');
       const ctx = canvas.getContext('2d');
       const glow = document.getElementById('cursorGlow');
@@ -312,12 +314,113 @@
         DPR = Math.min(window.devicePixelRatio || 1, 2);
         W = window.innerWidth;
         H = window.innerHeight;
-        canvas.width = W * DPR;
-        canvas.height = H * DPR;
-        canvas.style.width = W + 'px';
-        canvas.style.height = H + 'px';
-        ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+        [sky, canvas].forEach(function (c) {
+          c.width = W * DPR;
+          c.height = H * DPR;
+          c.style.width = W + 'px';
+          c.style.height = H + 'px';
+          c.getContext('2d').setTransform(DPR, 0, 0, DPR, 0, 0);
+        });
+        initStars();
       }
+
+      // ---------- 星空背景 ----------
+      let stars = [];
+      const comets = [];
+      let nextCometAt = 1200;
+
+      function initStars() {
+        const count = Math.min(240, Math.max(90, Math.floor(W * H / 7000)));
+        stars = [];
+        for (let i = 0; i < count; i++) {
+          stars.push({
+            x: Math.random() * W,
+            y: Math.random() * H,
+            r: 0.3 + Math.random() * 1.4,
+            phase: Math.random() * Math.PI * 2,
+            speed: 0.6 + Math.random() * 1.8,
+            cyan: Math.random() > 0.82
+          });
+        }
+      }
+
+      function spawnComet() {
+        const fromLeft = Math.random() > 0.5;
+        const slope = 0.25 + Math.random() * 0.35;
+        const angle = fromLeft ? slope : Math.PI - slope;
+        const speed = 5 + Math.random() * 4;
+        comets.push({
+          x: fromLeft ? -120 : W + 120,
+          y: Math.random() * H * 0.65,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed,
+          trail: [],
+          hue: Math.random() > 0.5 ? '0,229,255' : '176,38,255',
+          life: 0
+        });
+      }
+
+      function drawSky(now, dt) {
+        sctx.clearRect(0, 0, W, H);
+
+        // 闪烁星辰
+        for (let i = 0; i < stars.length; i++) {
+          const s = stars[i];
+          const tw = 0.5 + 0.5 * Math.sin(now * 0.001 * s.speed + s.phase);
+          const a = 0.25 + 0.6 * tw;
+          sctx.beginPath();
+          sctx.arc(s.x, s.y, s.r * (0.75 + 0.25 * tw), 0, Math.PI * 2);
+          sctx.fillStyle = s.cyan
+            ? 'rgba(150,230,255,' + a + ')'
+            : 'rgba(255,255,255,' + a + ')';
+          sctx.fill();
+        }
+
+        // 周期性生成彗星
+        if (now > nextCometAt && comets.length < 3) {
+          spawnComet();
+          nextCometAt = now + 3200 + Math.random() * 4200;
+        }
+
+        // 彗星划过：头部亮核 + 渐变长尾
+        for (let i = comets.length - 1; i >= 0; i--) {
+          const c = comets[i];
+          c.x += c.vx * (dt / 16);
+          c.y += c.vy * (dt / 16);
+          c.life += dt;
+          c.trail.push({ x: c.x, y: c.y });
+          if (c.trail.length > 42) c.trail.shift();
+
+          if (c.life > 6000 || c.x < -260 || c.x > W + 260 || c.y > H + 260) {
+            comets.splice(i, 1);
+            continue;
+          }
+
+          const n = c.trail.length;
+          for (let j = 1; j < n; j++) {
+            const t = j / n; // 0=尾梢 1=彗核
+            const p0 = c.trail[j - 1], p1 = c.trail[j];
+            sctx.beginPath();
+            sctx.moveTo(p0.x, p0.y);
+            sctx.lineTo(p1.x, p1.y);
+            sctx.strokeStyle = 'rgba(' + c.hue + ',' + (0.42 * t * t) + ')';
+            sctx.lineWidth = 0.6 + 5 * t;
+            sctx.lineCap = 'round';
+            sctx.stroke();
+          }
+
+          const halo = sctx.createRadialGradient(c.x, c.y, 0, c.x, c.y, 16);
+          halo.addColorStop(0, 'rgba(255,255,255,.95)');
+          halo.addColorStop(0.28, 'rgba(' + c.hue + ',.75)');
+          halo.addColorStop(1, 'rgba(' + c.hue + ',0)');
+          sctx.beginPath();
+          sctx.arc(c.x, c.y, 16, 0, Math.PI * 2);
+          sctx.fillStyle = halo;
+          sctx.fill();
+        }
+      }
+
+      // ---------- 鼠标交互特效 ----------
       resize();
       window.addEventListener('resize', resize);
 
@@ -325,16 +428,14 @@
       const tail = [];        // 鼠标轨迹点 {x, y, t}
       const sparks = [];      // 点击火花
       const rings = [];       // 冲击环
-      const TAIL_MAX = 64;    // 轨迹长度
-      const TAIL_LIFE = 620;  // 拖尾存活毫秒
+      const TAIL_MAX = 64;
+      const TAIL_LIFE = 620;
 
-      // 鼠标移动：记录轨迹 + 光晕跟随 + 卡片倾斜
       function onMove(e) {
         const x = e.clientX, y = e.clientY, now = performance.now();
         mouse.x = x;
         mouse.y = y;
         const last = tail[tail.length - 1];
-        // 距离太近的点跳过，保证光带平滑
         if (!last || Math.hypot(x - last.x, y - last.y) > 2) {
           tail.push({ x: x, y: y, t: now });
           if (tail.length > TAIL_MAX) tail.shift();
@@ -344,7 +445,6 @@
         stage.style.transform = 'rotateX(' + rx.toFixed(2) + 'deg) rotateY(' + ry.toFixed(2) + 'deg)';
       }
 
-      // 点击：火花爆发 + 冲击环
       function onClick(e) {
         const x = e.clientX, y = e.clientY, now = performance.now();
         for (let i = 0; i < 32; i++) {
@@ -371,7 +471,6 @@
         if (e.touches && e.touches[0]) onClick(e.touches[0]);
       }, { passive: true });
 
-      // 颜色插值：从尾根紫到前端青
       function tailColor(t) {
         const r = Math.round(176 * (1 - t));
         const g = Math.round(38 + 191 * t);
@@ -379,23 +478,24 @@
         return r + ',' + g + ',' + b;
       }
 
+      let lastFrame = performance.now();
       function loop() {
-        // 统一时间源：全部用 performance.now()，与事件回调一致，避免时间基准不同导致负数半径
         const now = performance.now();
+        const dt = Math.min(48, Math.max(0, now - lastFrame));
+        lastFrame = now;
         try {
+          drawSky(now, dt);
+
           ctx.clearRect(0, 0, W, H);
 
-          // 光晕缓动跟随
           mouse.gx += (mouse.x - mouse.gx) * 0.16;
           mouse.gy += (mouse.y - mouse.gy) * 0.16;
           glow.style.transform = 'translate(' + mouse.gx + 'px,' + mouse.gy + 'px) translate(-50%,-50%)';
 
           ctx.globalCompositeOperation = 'lighter';
 
-          // 清理过期轨迹点
           while (tail.length && now - tail[0].t > TAIL_LIFE) tail.shift();
 
-          // 长渐变光带拖尾：沿轨迹逐段绘制，前端粗亮、尾端细淡
           if (tail.length > 1) {
             ctx.lineCap = 'round';
             ctx.lineJoin = 'round';
@@ -405,17 +505,15 @@
               const age = Math.max(0, now - p1.t);
               const fade = Math.max(0, 1 - age / TAIL_LIFE);
               if (fade <= 0) continue;
-              const t = i / (n - 1);            // 0=最老 1=最新
-              const w = 1.5 + 11 * t * fade;    // 前端更粗
+              const t = i / (n - 1);
+              const w = 1.5 + 11 * t * fade;
               const rgb = tailColor(t);
-              // 外层柔光
               ctx.beginPath();
               ctx.moveTo(p0.x, p0.y);
               ctx.lineTo(p1.x, p1.y);
               ctx.strokeStyle = 'rgba(' + rgb + ',' + (0.10 * fade) + ')';
               ctx.lineWidth = w * 2.6;
               ctx.stroke();
-              // 内层亮芯
               ctx.beginPath();
               ctx.moveTo(p0.x, p0.y);
               ctx.lineTo(p1.x, p1.y);
@@ -425,7 +523,6 @@
             }
           }
 
-          // 冲击环（半径做非负保护，杜绝 IndexSizeError）
           for (let i = rings.length - 1; i >= 0; i--) {
             const r = rings[i];
             const p = (now - r.born) / r.life;
@@ -438,7 +535,6 @@
             ctx.stroke();
           }
 
-          // 点击火花
           for (let i = sparks.length - 1; i >= 0; i--) {
             const s = sparks[i];
             const age = now - s.born;
@@ -455,11 +551,9 @@
             ctx.fill();
           }
         } catch (err) {
-          // 任何渲染异常都不允许中断动画循环
           console.warn('fx loop error:', err);
         } finally {
           ctx.globalCompositeOperation = 'source-over';
-          // 无论是否出错，都继续下一帧，彻底避免动画卡死
           requestAnimationFrame(loop);
         }
       }
