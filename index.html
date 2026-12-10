@@ -234,17 +234,26 @@
       box-shadow: inset -12px -8px 22px rgba(0,0,0,.5), 0 0 26px rgba(80,130,255,.5);
     }
 
-    /* 太阳系十星布局 */
-    .planet-sun     { left: 6%;  top: 13%; --size: 148px; }
-    .planet-mercury { left: 27%; top: 8%;  --size: 54px; }
-    .planet-venus   { left: 44%; top: 6%;  --size: 78px; }
-    .planet-earth   { right: 8%; top: 17%; --size: 124px; }
-    .planet-moon    { right: 23%; top: 27%; --size: 62px; }
-    .planet-saturn  { left: calc(50% - 66px); top: calc(50% - 66px); --size: 132px; }
-    .planet-jupiter { left: 8%;  bottom: 12%; --size: 140px; }
-    .planet-mars    { right: 6%; bottom: 14%; --size: 108px; }
-    .planet-uranus  { left: 34%; bottom: 5%; --size: 88px; }
-    .planet-neptune { right: 33%; bottom: 5%; --size: 92px; }
+    /* 居中的太阳系舞台：保证整体不偏左、星球不贴边消失 */
+    .solar-system {
+      position: absolute;
+      inset: 0;
+      width: min(100vw, 1180px);
+      margin: 0 auto;
+      z-index: 5;
+    }
+
+    /* 太阳系十星布局（全部相对居中舞台、用 left 定位，右侧留出余量） */
+    .planet-sun     { left: 8%;  top: 16%; --size: 140px; }
+    .planet-mercury { left: 30%; top: 9%;  --size: 52px; }
+    .planet-venus   { left: 48%; top: 6%;  --size: 72px; }
+    .planet-earth   { left: 71%; top: 15%; --size: 118px; }
+    .planet-moon    { left: 86%; top: 30%; --size: 56px; }
+    .planet-saturn  { left: calc(50% - 63px); top: calc(50% - 63px); --size: 126px; }
+    .planet-jupiter { left: 10%; bottom: 12%; --size: 132px; }
+    .planet-uranus  { left: 33%; bottom: 6%; --size: 84px; }
+    .planet-mars    { left: 68%; bottom: 13%; --size: 104px; }
+    .planet-neptune { left: 84%; bottom: 6%; --size: 88px; }
 
     /* ---------- 星球探索视图 ---------- */
     .explore {
@@ -350,16 +359,16 @@
       .hud-tr, .hud-br { right: 14px; }
       .cursor-glow { width: 220px; height: 220px; }
       .planet-label { display: none; }
-      .planet-sun     { left: 2%;  top: 9%;  --size: 52px; }
-      .planet-mercury { left: 28%; top: 6%;  --size: 28px; }
-      .planet-venus   { left: 50%; top: 6%;  --size: 34px; }
-      .planet-earth   { right: 2%; top: 12%; --size: 44px; }
-      .planet-moon    { right: 20%; top: 21%; --size: 28px; }
-      .planet-saturn  { left: calc(50% - 37px); top: calc(50% - 37px); --size: 74px; }
-      .planet-jupiter { left: 2%;  bottom: 12%; --size: 48px; }
-      .planet-mars    { right: 2%; bottom: 12%; --size: 40px; }
-      .planet-uranus  { left: 30%; bottom: 4%; --size: 32px; }
-      .planet-neptune { right: 30%; bottom: 4%; --size: 34px; }
+      .planet-sun     { left: 5%;  top: 9%;  --size: 50px; }
+      .planet-mercury { left: 30%; top: 6%;  --size: 26px; }
+      .planet-venus   { left: 52%; top: 5%;  --size: 32px; }
+      .planet-earth   { left: 73%; top: 11%; --size: 42px; }
+      .planet-moon    { left: 84%; top: 25%; --size: 26px; }
+      .planet-saturn  { left: calc(50% - 36px); top: calc(50% - 36px); --size: 72px; }
+      .planet-jupiter { left: 6%;  bottom: 12%; --size: 46px; }
+      .planet-uranus  { left: 32%; bottom: 5%; --size: 30px; }
+      .planet-mars    { left: 66%; bottom: 12%; --size: 38px; }
+      .planet-neptune { left: 82%; bottom: 5%; --size: 32px; }
       .explore-planet { --size: 190px; }
       .astronaut { width: 92px; }
       .bubble { bottom: 102px; font-size: 14px; padding: 10px 16px; }
@@ -378,17 +387,19 @@
   <div class="hud hud-bl">COMET_LAB</div>
   <div class="hud hud-br">ID: SW-2026</div>
 
-  <!-- 太阳系十颗可点击星球 -->
-  <div class="planet sun planet-sun" data-planet="sun"><span class="planet-label">太阳 · 点击探索</span></div>
-  <div class="planet mercury planet-mercury" data-planet="mercury"><span class="planet-label">水星 · 点击探索</span></div>
-  <div class="planet venus planet-venus" data-planet="venus"><span class="planet-label">金星 · 点击探索</span></div>
-  <div class="planet earth planet-earth" data-planet="earth"><span class="planet-label">地球 · 点击探索</span></div>
-  <div class="planet moon planet-moon" data-planet="moon"><span class="planet-label">月球 · 点击探索</span></div>
-  <div class="planet mars planet-mars" data-planet="mars"><span class="planet-label">火星 · 点击探索</span></div>
-  <div class="planet jupiter planet-jupiter" data-planet="jupiter"><span class="planet-label">木星 · 点击探索</span></div>
-  <div class="planet saturn planet-saturn" data-planet="saturn"><span class="planet-label">土星 · 点击探索</span></div>
-  <div class="planet uranus planet-uranus" data-planet="uranus"><span class="planet-label">天王星 · 点击探索</span></div>
-  <div class="planet neptune planet-neptune" data-planet="neptune"><span class="planet-label">海王星 · 点击探索</span></div>
+  <!-- 太阳系十颗可点击星球（统一放在居中舞台内） -->
+  <div class="solar-system">
+    <div class="planet sun planet-sun" data-planet="sun"><span class="planet-label">太阳 · 点击探索</span></div>
+    <div class="planet mercury planet-mercury" data-planet="mercury"><span class="planet-label">水星 · 点击探索</span></div>
+    <div class="planet venus planet-venus" data-planet="venus"><span class="planet-label">金星 · 点击探索</span></div>
+    <div class="planet earth planet-earth" data-planet="earth"><span class="planet-label">地球 · 点击探索</span></div>
+    <div class="planet moon planet-moon" data-planet="moon"><span class="planet-label">月球 · 点击探索</span></div>
+    <div class="planet mars planet-mars" data-planet="mars"><span class="planet-label">火星 · 点击探索</span></div>
+    <div class="planet jupiter planet-jupiter" data-planet="jupiter"><span class="planet-label">木星 · 点击探索</span></div>
+    <div class="planet saturn planet-saturn" data-planet="saturn"><span class="planet-label">土星 · 点击探索</span></div>
+    <div class="planet uranus planet-uranus" data-planet="uranus"><span class="planet-label">天王星 · 点击探索</span></div>
+    <div class="planet neptune planet-neptune" data-planet="neptune"><span class="planet-label">海王星 · 点击探索</span></div>
+  </div>
 
   <!-- 星球探索视图 -->
   <div class="explore" id="explore" hidden>
